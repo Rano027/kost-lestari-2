@@ -406,10 +406,25 @@
             align-items: center;
         }
 
+        /* Kotak gambar (sebelumnya gradien biru) */
         .about-box {
             height: 360px;
             border-radius: 20px;
-            background: linear-gradient(135deg, #1e3a5f, #4f7cac);
+            overflow: hidden;
+            box-shadow: 0 12px 30px rgba(30, 58, 95, 0.2);
+        }
+
+        .about-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            display: block;
+            transition: transform 0.4s ease;
+        }
+
+        .about-box:hover img {
+            transform: scale(1.05);
         }
 
         .about-text h2 {
@@ -837,7 +852,9 @@
     <section class="section about" id="about">
         <div class="container about-content">
 
-            <div class="about-box"></div>
+            <div class="about-box">
+                <img src="{{ asset('images/kamarlestarikost.jpg') }}" alt="Kamar Lestari Kost">
+            </div>
 
             <div class="about-text">
                 <h2>Tentang Lestari Kost</h2>
