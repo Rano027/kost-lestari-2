@@ -1,9 +1,10 @@
 <?php
 
-use App\Http\Controllers\RoomController;
-use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\HomeController;
 use App\Http\Controllers\BookingController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\RoomController;
 use App\Http\Controllers\TenantController;
 use Illuminate\Support\Facades\Route;
 
@@ -12,19 +13,9 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 | Web Routes
 |--------------------------------------------------------------------------
-|
-| Here is where you can register web routes for your application. These
-| routes are loaded by the RouteServiceProvider and all of them will
-| be assigned to the "web" middleware group. Make something great!
-|
 */
 
-Route::get('/cek-booking', [BookingController::class, 'checkForm'])
-    ->name('booking.check');
-
-Route::post('/cek-booking', [BookingController::class, 'checkStatus'])
-    ->name('booking.check.status');
-
+// ===== Halaman publik =====
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
 Route::get('/kamar/{room}', [HomeController::class, 'show'])
@@ -34,33 +25,37 @@ Route::get('/kamar/{room}/booking', [BookingController::class, 'create'])
     ->name('bookings.create');
 
 Route::post('/kamar/{room}/booking', [BookingController::class, 'store'])
-    ->name('bookings.store');    
+    ->name('bookings.store');
 
-use App\Http\Controllers\DashboardController;
+Route::get('/cek-booking', [BookingController::class, 'checkForm'])
+    ->name('booking.check');
 
-Route::prefix('admin')
-    ->name('admin.')
-    ->middleware(['auth', 'admin'])
-    ->group(function () {
-        Route::resource('rooms', RoomController::class);
-    });
+Route::post('/cek-booking', [BookingController::class, 'checkStatus'])
+    ->name('booking.check.status');
 
+// ===== Dashboard admin =====
 Route::get('/dashboard', [DashboardController::class, 'index'])
     ->middleware(['auth', 'admin'])
     ->name('dashboard');
 
+// ===== Profil (wajib login) =====
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
+
+// ===== Panel admin (wajib login + role admin) =====
 Route::prefix('admin')
     ->name('admin.')
     ->middleware(['auth', 'admin'])
     ->group(function () {
 
+        // Kelola kamar
         Route::resource('rooms', RoomController::class);
-
+        Route::patch('rooms/{room}/toggle', [RoomController::class, 'toggle'])
+            ->name('rooms.toggle');
+        // Booking
         Route::get('/bookings', [BookingController::class, 'adminIndex'])
             ->name('bookings.index');
 
@@ -70,6 +65,7 @@ Route::prefix('admin')
         Route::post('/bookings/{id}/reject', [BookingController::class, 'reject'])
             ->name('bookings.reject');
 
+        // Penghuni
         Route::get('/tenants', [TenantController::class, 'index'])
             ->name('tenants.index');
 
@@ -80,4 +76,5 @@ Route::prefix('admin')
             ->name('tenants.store');
     });
 
+// Login, register, logout, dll (bawaan Laravel Breeze)
 require __DIR__.'/auth.php';
