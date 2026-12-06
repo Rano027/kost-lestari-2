@@ -294,9 +294,24 @@
             box-shadow: 0 15px 35px rgba(15, 23, 42, .08);
         }
 
+        /* Thumbnail kamar (foto fotokamar.jpeg) */
         .room-image {
             height: 210px;
             background: linear-gradient(135deg, #dbeafe, #cbd5e1);
+            overflow: hidden;
+        }
+
+        .room-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            display: block;
+            transition: transform 0.4s ease;
+        }
+
+        .room-card:hover .room-image img {
+            transform: scale(1.05);
         }
 
         .room-body {
@@ -739,7 +754,17 @@
 
                     <div class="room-card">
 
-                        <div class="room-image"></div>
+                        {{-- THUMBNAIL KAMAR (kamar 14, 15 & 16 memakai foto AC) --}}
+                        @php
+                            $roomNumber = (int) preg_replace('/\D/', '', (string) ($room->room_number ?? $room->name ?? ''));
+                            $roomPhoto  = in_array($roomNumber, [14, 15, 16]) ? 'fotokamarac.jpeg' : 'fotokamar.jpeg';
+                        @endphp
+
+                        <div class="room-image">
+                            <img src="{{ asset('images/' . $roomPhoto) }}"
+                                 alt="{{ $room->name ?? 'Kamar ' . $room->room_number }}"
+                                 loading="lazy">
+                        </div>
 
                         <div class="room-body">
 
