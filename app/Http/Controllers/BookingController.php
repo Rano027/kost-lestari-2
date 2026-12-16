@@ -91,6 +91,7 @@ public function checkStatus(Request $request)
 public function adminIndex()
 {
     $bookings = Booking::with('room')
+        ->whereDoesntHave('tenant')
         ->latest()
         ->get();
 

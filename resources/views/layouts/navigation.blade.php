@@ -6,7 +6,11 @@
                 <!-- Logo -->
                 <div class="shrink-0 flex items-center">
                     <a href="{{ route('dashboard') }}">
-                        <x-application-logo class="block h-9 w-auto fill-current text-gray-800 dark:text-gray-200" />
+                        <img
+                            src="{{ asset('images/iconadmin.png') }}"
+                            alt="Logo Lestari Kost"
+                            class="block h-9 w-auto object-contain"
+                        >
                     </a>
                 </div>
 
@@ -17,16 +21,49 @@
                     </x-nav-link>
 
                     @if (Auth::user()->role === 'admin')
+                        @php
+                            $pendingBookingsCount = \App\Models\Booking::where('status', 'pending')->count();
+                            $readyTenantsCount = \App\Models\Booking::where('status', 'approved')
+                                ->whereDoesntHave('tenant')
+                                ->count();
+                            $newComplaintsCount = \App\Models\Complaint::where('status', 'new')->count();
+                        @endphp
+
                         <x-nav-link :href="route('admin.rooms.index')" :active="request()->routeIs('admin.rooms.*')">
                             Kamar
                         </x-nav-link>
 
                         <x-nav-link :href="route('admin.bookings.index')" :active="request()->routeIs('admin.bookings.*')">
                             Booking
+                            @if ($pendingBookingsCount > 0)
+                                <span
+                                    class="ml-1.5 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[11px] font-bold leading-none text-white bg-red-600 rounded-full"
+                                >
+                                    {{ $pendingBookingsCount }}
+                                </span>
+                            @endif
                         </x-nav-link>
 
                         <x-nav-link :href="route('admin.tenants.index')" :active="request()->routeIs('admin.tenants.*')">
                             Penghuni
+                            @if ($readyTenantsCount > 0)
+                                <span
+                                    class="ml-1.5 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[11px] font-bold leading-none text-white bg-red-600 rounded-full"
+                                >
+                                    {{ $readyTenantsCount }}
+                                </span>
+                            @endif
+                        </x-nav-link>
+
+                        <x-nav-link :href="route('admin.complaints.index')" :active="request()->routeIs('admin.complaints.*')">
+                            Pengaduan
+                            @if ($newComplaintsCount > 0)
+                                <span
+                                    class="ml-1.5 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[11px] font-bold leading-none text-white bg-red-600 rounded-full"
+                                >
+                                    {{ $newComplaintsCount }}
+                                </span>
+                            @endif
                         </x-nav-link>
 
                         <x-nav-link :href="route('home')" target="_blank">

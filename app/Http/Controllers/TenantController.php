@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Tenant;
 use App\Models\Booking;
+use App\Models\Room;
 use Illuminate\Http\Request;
 
 class TenantController extends Controller
@@ -27,7 +28,17 @@ class TenantController extends Controller
                 ->with('error', 'Hanya booking yang sudah disetujui yang dapat dijadikan penyewa.');
         }
 
-        return view('admin.tenants.create', compact('booking'));
+        if ($booking->tenant()->exists()) {
+            return redirect()
+                ->route('admin.bookings.index')
+                ->with('error', 'Booking ini sudah dijadikan penyewa.');
+        }
+
+        $rooms = Room::all()
+            ->sortBy('room_number', SORT_NATURAL | SORT_FLAG_CASE)
+            ->values();
+
+        return view('admin.tenants.create', compact('booking', 'rooms'));
     }
 
     public function store(Request $request)
@@ -50,7 +61,40 @@ class TenantController extends Controller
             ->with('error', 'Hanya booking yang sudah disetujui yang dapat dijadikan penyewa.');
     }
 
+    if ($booking->tenant()->exists()) {
+        return back()
+            ->with('error', 'Booking ini sudah dijadikan penyewa.');
+    }
+
+    $previousRoomId = $booking->room_id;
+
     Tenant::create($validated);
+
+    $booking->update([
+        'status' => 'completed',
+    ]);
+
+    // Kamar yang dipilih untuk penyewa otomatis menjadi terisi
+    Room::whereKey($validated['room_id'])->update([
+        'status' => 'occupied',
+    ]);
+
+    // Jika kamar penyewa berbeda dari kamar booking, kosongkan kamar booking lama
+    // selama tidak ada penyewa aktif atau booking approved lain di kamar tersebut
+    if ((int) $previousRoomId !== (int) $validated['room_id']) {
+        $previousRoom = Room::find($previousRoomId);
+
+        if (
+            $previousRoom &&
+            $previousRoom->status === 'occupied' &&
+            !$previousRoom->tenants()->where('status', 'active')->exists() &&
+            !$previousRoom->bookings()->where('status', 'approved')->exists()
+        ) {
+            $previousRoom->update([
+                'status' => 'available',
+            ]);
+        }
+    }
 
     return redirect()
         ->route('admin.tenants.index')

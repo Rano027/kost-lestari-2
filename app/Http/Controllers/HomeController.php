@@ -9,8 +9,9 @@ class HomeController extends Controller
     public function index()
     {
         $rooms = Room::where('status', 'available')
-            ->latest()
-            ->get();
+            ->get()
+            ->sortBy('room_number', SORT_NATURAL | SORT_FLAG_CASE)
+            ->values();
 
         return view('welcome', compact('rooms'));
     }

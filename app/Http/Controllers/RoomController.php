@@ -12,7 +12,9 @@ class RoomController extends Controller
      */
     public function index()
     {
-        $rooms = Room::latest()->get();
+        $rooms = Room::all()
+            ->sortBy('room_number', SORT_NATURAL | SORT_FLAG_CASE)
+            ->values();
 
         return view('admin.rooms.index', compact('rooms'));
     }

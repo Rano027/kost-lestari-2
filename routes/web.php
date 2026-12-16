@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\BookingController;
+use App\Http\Controllers\ComplaintController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProfileController;
@@ -32,6 +33,13 @@ Route::get('/cek-booking', [BookingController::class, 'checkForm'])
 
 Route::post('/cek-booking', [BookingController::class, 'checkStatus'])
     ->name('booking.check.status');
+
+// ===== Pengaduan =====
+Route::get('/pengaduan', [ComplaintController::class, 'create'])
+    ->name('complaints.create');
+
+Route::post('/pengaduan', [ComplaintController::class, 'store'])
+    ->name('complaints.store');
 
 // ===== Dashboard admin =====
 Route::get('/dashboard', [DashboardController::class, 'index'])
@@ -74,6 +82,13 @@ Route::prefix('admin')
 
         Route::post('/tenants', [TenantController::class, 'store'])
             ->name('tenants.store');
+
+        // Pengaduan
+        Route::get('/complaints', [ComplaintController::class, 'adminIndex'])
+            ->name('complaints.index');
+
+        Route::patch('/complaints/{complaint}/status', [ComplaintController::class, 'updateStatus'])
+            ->name('complaints.updateStatus');
     });
 
 // Login, register, logout, dll (bawaan Laravel Breeze)

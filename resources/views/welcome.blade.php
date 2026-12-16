@@ -165,18 +165,38 @@
         }
 
         .hero-image {
+            position: relative;
             min-height: 440px;
             border-radius: 24px;
-            background:
-                linear-gradient(rgba(30, 58, 95, .15), rgba(30, 58, 95, .15)),
-                linear-gradient(135deg, #dbeafe, #94a3b8);
+            background: linear-gradient(135deg, #dbeafe, #94a3b8);
             display: flex;
             align-items: flex-end;
             padding: 28px;
             overflow: hidden;
         }
 
+        .hero-slider {
+            position: absolute;
+            inset: 0;
+        }
+
+        .hero-slide {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0;
+            transition: opacity 0.8s ease-in-out;
+        }
+
+        .hero-slide.active {
+            opacity: 1;
+        }
+
         .hero-card {
+            position: relative;
+            z-index: 2;
             background: rgba(255,255,255,.95);
             padding: 18px 20px;
             border-radius: 14px;
@@ -423,23 +443,32 @@
 
         /* Kotak gambar (sebelumnya gradien biru) */
         .about-box {
+            position: relative;
             height: 360px;
             border-radius: 20px;
             overflow: hidden;
             box-shadow: 0 12px 30px rgba(30, 58, 95, 0.2);
         }
 
-        .about-box img {
+        .about-slider {
+            position: absolute;
+            inset: 0;
+        }
+
+        .about-slide {
+            position: absolute;
+            inset: 0;
             width: 100%;
             height: 100%;
             object-fit: cover;
             object-position: center;
             display: block;
-            transition: transform 0.4s ease;
+            opacity: 0;
+            transition: opacity 0.8s ease-in-out;
         }
 
-        .about-box:hover img {
-            transform: scale(1.05);
+        .about-slide.active {
+            opacity: 1;
         }
 
         .about-text h2 {
@@ -564,6 +593,46 @@
             gap: 22px;
             color: #cbd5e1;
             font-size: 14px;
+        }
+
+        .footer-complaint {
+            margin-top: 30px;
+        }
+
+        .footer-complaint-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 14px;
+            background: #e8f0f8;
+            border: 1px solid #cbd5e1;
+            padding: 14px 20px;
+            border-radius: 14px;
+            color: #1e3a5f;
+            transition: 0.2s;
+        }
+
+        .footer-complaint-link:hover {
+            background: #ffffff;
+            border-color: #4f7cac;
+            transform: translateY(-2px);
+        }
+
+        .footer-complaint-icon {
+            width: 52px;
+            height: 52px;
+            object-fit: contain;
+            flex-shrink: 0;
+        }
+
+        .footer-complaint-text strong {
+            display: block;
+            font-size: 16px;
+            margin-bottom: 2px;
+        }
+
+        .footer-complaint-text small {
+            color: #475569;
+            font-size: 12px;
         }
 
         .copyright {
@@ -691,6 +760,24 @@
             </div>
 
             <div class="hero-image">
+                <div class="hero-slider">
+                    <img
+                        src="{{ asset('images/tampakdepan.jpeg') }}"
+                        alt="Tampak depan Lestari Kost 2"
+                        class="hero-slide active"
+                    >
+                    <img
+                        src="{{ asset('images/tampakparkir.jpeg') }}"
+                        alt="Area parkir Lestari Kost 2"
+                        class="hero-slide"
+                    >
+                    <img
+                        src="{{ asset('images/tampakparkir2.jpeg') }}"
+                        alt="Area parkir Lestari Kost 2"
+                        class="hero-slide"
+                    >
+                </div>
+
                 <div class="hero-card">
                     <strong>Lestari Kost 2</strong>
                     <small>
@@ -878,7 +965,23 @@
         <div class="container about-content">
 
             <div class="about-box">
-                <img src="{{ asset('images/kamarlestarikost.jpg') }}" alt="Kamar Lestari Kost">
+                <div class="about-slider">
+                    <img
+                        src="{{ asset('images/tampakdepan.jpeg') }}"
+                        alt="Tampak depan Lestari Kost"
+                        class="about-slide active"
+                    >
+                    <img
+                        src="{{ asset('images/tampakparkir.jpeg') }}"
+                        alt="Area parkir Lestari Kost"
+                        class="about-slide"
+                    >
+                    <img
+                        src="{{ asset('images/tampakparkir2.jpeg') }}"
+                        alt="Area parkir Lestari Kost"
+                        class="about-slide"
+                    >
+                </div>
             </div>
 
             <div class="about-text">
@@ -1013,6 +1116,20 @@
 
             </div>
 
+            <div class="footer-complaint">
+                <a href="{{ route('complaints.create') }}" class="footer-complaint-link">
+                    <img
+                        src="{{ asset('images/customerservice.png') }}"
+                        alt="Ikon Pengaduan"
+                        class="footer-complaint-icon"
+                    >
+                    <span class="footer-complaint-text">
+                        <strong>Pengaduan</strong>
+                        <small>Sampaikan keluhan Anda kepada pengelola</small>
+                    </span>
+                </a>
+            </div>
+
             <div class="copyright">
                 © {{ date('Y') }} Lestari Kost. All rights reserved.
             </div>
@@ -1020,6 +1137,29 @@
         </div>
 
     </footer>
+
+    <script>
+        (function () {
+            function initSlider(selector, interval) {
+                const slides = document.querySelectorAll(selector);
+
+                if (slides.length === 0) {
+                    return;
+                }
+
+                let current = 0;
+
+                setInterval(function () {
+                    slides[current].classList.remove('active');
+                    current = (current + 1) % slides.length;
+                    slides[current].classList.add('active');
+                }, interval);
+            }
+
+            initSlider('.hero-slide', 4000);
+            initSlider('.about-slide', 4000);
+        })();
+    </script>
 
 </body>
 </html>

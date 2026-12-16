@@ -80,13 +80,34 @@
         }
 
         .room-image {
+            position: relative;
             height: 430px;
             border-radius: 20px;
+            overflow: hidden;
             background: linear-gradient(
                 135deg,
                 #dbeafe,
                 #94a3b8
             );
+        }
+
+        .room-slider {
+            position: absolute;
+            inset: 0;
+        }
+
+        .room-slide {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0;
+            transition: opacity 0.8s ease-in-out;
+        }
+
+        .room-slide.active {
+            opacity: 1;
         }
 
         .room-info {
@@ -215,7 +236,26 @@
             <div class="detail-grid">
 
                 {{-- IMAGE --}}
-                <div class="room-image"></div>
+                @php
+                    preg_match('/\d+/', $room->room_number ?? '', $numberMatch);
+                    $roomNumber = isset($numberMatch[0]) ? (int) $numberMatch[0] : null;
+                    $useRoomSlider = !in_array($roomNumber, [14, 15, 16], true);
+                @endphp
+
+                <div class="room-image">
+                    <div class="room-slider">
+                        <img
+                            src="{{ asset('images/' . ($useRoomSlider ? 'fotokamar.jpeg' : 'fotokamarac.jpeg')) }}"
+                            alt="Kamar {{ $room->room_number }}"
+                            class="room-slide active"
+                        >
+                        <img
+                            src="{{ asset('images/fotokamarmandi2.jpeg') }}"
+                            alt="Kamar mandi {{ $room->room_number }}"
+                            class="room-slide"
+                        >
+                    </div>
+                </div>
 
 
                 {{-- INFORMATION --}}
@@ -292,6 +332,24 @@
         </div>
 
     </section>
+
+    <script>
+        (function () {
+            const slides = document.querySelectorAll('.room-slide');
+
+            if (slides.length === 0) {
+                return;
+            }
+
+            let current = 0;
+
+            setInterval(function () {
+                slides[current].classList.remove('active');
+                current = (current + 1) % slides.length;
+                slides[current].classList.add('active');
+            }, 4000);
+        })();
+    </script>
 
 </body>
 </html>

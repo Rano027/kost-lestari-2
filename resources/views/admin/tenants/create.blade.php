@@ -137,17 +137,16 @@
             <div class="form-group">
                 <label>Kamar</label>
 
-                <input
-                    type="text"
-                    value="{{ $booking->room->room_number }}"
-                    disabled
-                >
-
-                <input
-                    type="hidden"
-                    name="room_id"
-                    value="{{ $booking->room_id }}"
-                >
+                <select name="room_id" required>
+                    @foreach ($rooms as $room)
+                        <option
+                            value="{{ $room->id }}"
+                            {{ $room->id == $booking->room_id ? 'selected' : '' }}
+                        >
+                            {{ $room->room_number }}
+                        </option>
+                    @endforeach
+                </select>
             </div>
 
             <div class="form-group">
