@@ -103,7 +103,21 @@
             background: #fef3c7;
             color: #92400e;
             font-weight: 600;
-            text-transform: capitalize;
+        }
+
+        .status.approved {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status.rejected {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .status.completed {
+            background: #dbeafe;
+            color: #1e40af;
         }
 
         .button {
@@ -180,9 +194,46 @@
         </div>
 
         <div class="row">
-            <span class="label">Status</span>
-            <span class="status">
-                {{ $booking->status }}
+            <span class="label">Nominal Pembayaran</span>
+            <span class="value">
+                @if ($booking->payment_amount)
+                    Rp {{ number_format((float) $booking->payment_amount, 0, ',', '.') }}
+                @else
+                    -
+                @endif
+            </span>
+        </div>
+
+        <div class="row">
+            <span class="label">Metode Pembayaran</span>
+            <span class="value">
+                {{ $booking->payment_method_label }}
+            </span>
+        </div>
+
+        @if ($booking->payment_account_number)
+            <div class="row">
+                <span class="label">No. Rekening</span>
+                <span class="value">
+                    {{ $booking->payment_account_number }}
+                </span>
+            </div>
+        @endif
+
+        <div class="row">
+            <span class="label">Status Persetujuan</span>
+            <span class="status {{ $booking->status }}">
+                @if ($booking->status === 'pending')
+                    Menunggu Konfirmasi Admin
+                @elseif ($booking->status === 'approved')
+                    Disetujui (Approved)
+                @elseif ($booking->status === 'rejected')
+                    Ditolak
+                @elseif ($booking->status === 'completed')
+                    Selesai
+                @else
+                    {{ $booking->status }}
+                @endif
             </span>
         </div>
 

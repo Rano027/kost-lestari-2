@@ -124,7 +124,7 @@
         <h1>Cek Status Booking</h1>
 
         <p class="subtitle">
-            Masukkan kode booking yang kamu dapatkan setelah mengajukan booking.
+            Masukkan nama, no telepon, dan kode booking yang kamu dapatkan setelah menyelesaikan pembayaran untuk melihat status persetujuan admin.
         </p>
 
         @if(session('error'))
@@ -133,8 +133,44 @@
             </div>
         @endif
 
+        @if ($errors->any())
+            <div class="error">
+                <ul style="margin: 0; padding-left: 18px;">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
         <form action="{{ route('booking.check.status') }}" method="POST">
             @csrf
+
+            <label for="name">
+                Nama Lengkap
+            </label>
+
+            <input
+                type="text"
+                id="name"
+                name="name"
+                value="{{ old('name') }}"
+                placeholder="Masukkan nama lengkap"
+                required
+            >
+
+            <label for="phone">
+                No Telepon
+            </label>
+
+            <input
+                type="text"
+                id="phone"
+                name="phone"
+                value="{{ old('phone') }}"
+                placeholder="Contoh: 081234567890"
+                required
+            >
 
             <label for="booking_code">
                 Kode Booking
@@ -145,7 +181,7 @@
                 id="booking_code"
                 name="booking_code"
                 value="{{ old('booking_code') }}"
-                placeholder="Contoh: LK-20261008-0001"
+                placeholder="Contoh: LK-20261217-0001-A1B2C3"
                 required
             >
 

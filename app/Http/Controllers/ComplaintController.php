@@ -37,6 +37,35 @@ class ComplaintController extends Controller
         ));
     }
 
+    public function realtimeData()
+    {
+        $complaints = Complaint::with('room')
+            ->latest()
+            ->get();
+
+        return response()->json([
+            'stats' => [
+                'total' => $complaints->count(),
+                'new' => $complaints->where('status', 'new')->count(),
+                'processing' => $complaints->where('status', 'processing')->count(),
+                'resolved' => $complaints->where('status', 'resolved')->count(),
+            ],
+            'complaints' => $complaints->map(function (Complaint $complaint) {
+                return [
+                    'id' => $complaint->id,
+                    'created_at' => $complaint->created_at->format('d/m/Y H:i:s'),
+                    'name' => $complaint->name,
+                    'phone' => $complaint->phone,
+                    'room' => $complaint->room->room_number ?? '-',
+                    'description' => $complaint->description,
+                    'status' => $complaint->status,
+                    'update_url' => route('admin.complaints.updateStatus', $complaint->id),
+                ];
+            })->values(),
+            'server_time' => now()->format('d/m/Y H:i:s'),
+        ]);
+    }
+
     public function updateStatus(Request $request, Complaint $complaint)
     {
         $validated = $request->validate([
@@ -73,7 +102,7 @@ class ComplaintController extends Controller
             ->where('created_at', '>=', now()->subSeconds(10))
             ->exists();
 
-        if (!$isDuplicate) {
+        if (! $isDuplicate) {
             Complaint::create([
                 'room_id' => $validated['room_id'],
                 'name' => $validated['name'],

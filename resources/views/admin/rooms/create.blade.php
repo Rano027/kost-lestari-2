@@ -1,119 +1,195 @@
-<x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
-            Tambah Kamar
-        </h2>
-    </x-slot>
+@extends('layouts.admin')
 
-    <div class="py-8">
-        <div class="max-w-4xl mx-auto sm:px-6 lg:px-8">
+@section('title', 'Tambah Kamar')
+@section('page_title', 'Tambah Kamar')
+@section('page_subtitle', 'Tambahkan data kamar baru Lestari Kost.')
 
-            <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg p-6">
+@section('styles')
+    <style>
+        .form-card {
+            max-width: 760px;
+        }
 
-                <form action="{{ route('admin.rooms.store') }}" method="POST">
-                    @csrf
+        .admin-form {
+            padding: 4px 20px 22px;
+        }
 
-                    <div class="mb-4">
-                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                            Nomor Kamar
-                        </label>
+        .form-group {
+            margin-bottom: 15px;
+        }
 
-                        <input
-                            type="text"
-                            name="room_number"
-                            class="mt-1 block w-full rounded-md border-gray-300"
-                            placeholder="Contoh: Kamar 22"
-                            required
-                        >
-                    </div>
+        .form-group label {
+            display: block;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #334155;
+            margin-bottom: 6px;
+        }
 
-                    <div class="mb-4">
-                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                            Nama Kamar
-                        </label>
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 9px;
+            font-size: 13.5px;
+            font-family: inherit;
+            color: #1e293b;
+            background: #ffffff;
+            outline: none;
+        }
 
-                        <input
-                            type="text"
-                            name="name"
-                            class="mt-1 block w-full rounded-md border-gray-300"
-                            placeholder="Contoh: Kamar 22"
-                        >
-                    </div>
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: #16a34a;
+            box-shadow: 0 0 0 3px rgba(22, 163, 74, .1);
+        }
 
-                    <div class="mb-4">
-                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                            Harga
-                        </label>
+        .form-group textarea {
+            resize: vertical;
+        }
 
-                        <input
-                            type="number"
-                            name="price"
-                            class="mt-1 block w-full rounded-md border-gray-300"
-                            placeholder="Masukkan harga"
-                        >
-                    </div>
+        .form-error {
+            color: #dc2626;
+            font-size: 12px;
+            margin-top: 5px;
+        }
 
-                    <div class="mb-4">
-                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                            Status
-                        </label>
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
 
-                        <select
-                            name="status"
-                            class="mt-1 block w-full rounded-md border-gray-300"
-                        >
-                            <option value="available">Tersedia</option>
-                            <option value="occupied">Terisi</option>
-                            <option value="maintenance">Maintenance</option>
-                        </select>
-                    </div>
+        .btn-secondary,
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 16px;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            text-decoration: none;
+            border: none;
+        }
 
-                    <div class="mb-4">
-                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                            Deskripsi
-                        </label>
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #334155;
+        }
 
-                        <textarea
-                            name="description"
-                            rows="4"
-                            class="mt-1 block w-full rounded-md border-gray-300"
-                            placeholder="Deskripsi kamar"
-                        ></textarea>
-                    </div>
+        .btn-primary {
+            background: #16a34a;
+            color: #ffffff;
+        }
 
-                    <div class="mb-6">
-                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                            Fasilitas
-                        </label>
+        .btn-secondary:hover { background: #cbd5e1; }
+        .btn-primary:hover { background: #15803d; }
+    </style>
+@endsection
 
-                        <textarea
-                            name="facilities"
-                            rows="3"
-                            class="mt-1 block w-full rounded-md border-gray-300"
-                            placeholder="Contoh: WiFi, kasur, lemari"
-                        ></textarea>
-                    </div>
+@section('content')
+    <div class="card form-card">
+        <div class="card-head">
+            <div>
+                <h3>Form Tambah Kamar</h3>
+                <p>Isi data kamar dengan lengkap</p>
+            </div>
+        </div>
 
-                    <div class="flex gap-3">
-                        <a
-                            href="{{ route('admin.rooms.index') }}"
-                            class="px-4 py-2 bg-gray-500 text-white rounded-md"
-                        >
-                            Kembali
-                        </a>
+        <form action="{{ route('admin.rooms.store') }}" method="POST" class="admin-form">
+            @csrf
 
-                        <button
-                            type="submit"
-                            class="px-4 py-2 bg-blue-600 text-white rounded-md"
-                        >
-                            Simpan Kamar
-                        </button>
-                    </div>
-
-                </form>
-
+            <div class="form-group">
+                <label for="room_number">Nomor Kamar</label>
+                <input
+                    type="text"
+                    id="room_number"
+                    name="room_number"
+                    value="{{ old('room_number') }}"
+                    placeholder="Contoh: Kamar 22"
+                    required
+                >
+                @error('room_number')
+                    <div class="form-error">{{ $message }}</div>
+                @enderror
             </div>
 
-        </div>
+            <div class="form-group">
+                <label for="name">Nama Kamar</label>
+                <input
+                    type="text"
+                    id="name"
+                    name="name"
+                    value="{{ old('name') }}"
+                    placeholder="Contoh: Kamar 22"
+                >
+                @error('name')
+                    <div class="form-error">{{ $message }}</div>
+                @enderror
+            </div>
+
+            <div class="form-group">
+                <label for="price">Harga</label>
+                <input
+                    type="number"
+                    id="price"
+                    name="price"
+                    value="{{ old('price') }}"
+                    placeholder="Masukkan harga"
+                >
+                @error('price')
+                    <div class="form-error">{{ $message }}</div>
+                @enderror
+            </div>
+
+            <div class="form-group">
+                <label for="status">Status</label>
+                <select id="status" name="status">
+                    <option value="available" @selected(old('status', 'available') === 'available')>Tersedia</option>
+                    <option value="occupied" @selected(old('status') === 'occupied')>Terisi</option>
+                    <option value="maintenance" @selected(old('status') === 'maintenance')>Maintenance</option>
+                </select>
+                @error('status')
+                    <div class="form-error">{{ $message }}</div>
+                @enderror
+            </div>
+
+            <div class="form-group">
+                <label for="description">Deskripsi</label>
+                <textarea
+                    id="description"
+                    name="description"
+                    rows="4"
+                    placeholder="Deskripsi kamar"
+                >{{ old('description') }}</textarea>
+                @error('description')
+                    <div class="form-error">{{ $message }}</div>
+                @enderror
+            </div>
+
+            <div class="form-group">
+                <label for="facilities">Fasilitas</label>
+                <textarea
+                    id="facilities"
+                    name="facilities"
+                    rows="3"
+                    placeholder="Contoh: WiFi, kasur, lemari"
+                >{{ old('facilities') }}</textarea>
+                @error('facilities')
+                    <div class="form-error">{{ $message }}</div>
+                @enderror
+            </div>
+
+            <div class="form-actions">
+                <a href="{{ route('admin.rooms.index') }}" class="btn-secondary">Kembali</a>
+                <button type="submit" class="btn-primary">Simpan Kamar</button>
+            </div>
+        </form>
     </div>
-</x-app-layout>
+@endsection

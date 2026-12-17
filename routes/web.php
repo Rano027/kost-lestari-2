@@ -3,12 +3,12 @@
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\ComplaintController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\FinanceController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RoomController;
 use App\Http\Controllers\TenantController;
 use Illuminate\Support\Facades\Route;
-
 
 /*
 |--------------------------------------------------------------------------
@@ -83,9 +83,22 @@ Route::prefix('admin')
         Route::post('/tenants', [TenantController::class, 'store'])
             ->name('tenants.store');
 
+        // Pemasukan & Pengeluaran
+        Route::get('/finance', [FinanceController::class, 'index'])
+            ->name('finance.index');
+
+        Route::post('/finance/expenses', [FinanceController::class, 'storeExpense'])
+            ->name('finance.expenses.store');
+
+        Route::delete('/finance/expenses/{expense}', [FinanceController::class, 'destroyExpense'])
+            ->name('finance.expenses.destroy');
+
         // Pengaduan
         Route::get('/complaints', [ComplaintController::class, 'adminIndex'])
             ->name('complaints.index');
+
+        Route::get('/complaints/realtime', [ComplaintController::class, 'realtimeData'])
+            ->name('complaints.realtime');
 
         Route::patch('/complaints/{complaint}/status', [ComplaintController::class, 'updateStatus'])
             ->name('complaints.updateStatus');
