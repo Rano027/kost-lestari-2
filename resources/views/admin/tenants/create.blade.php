@@ -135,6 +135,27 @@
             </div>
 
             <div class="form-group">
+                <label for="email">Email Penghuni</label>
+
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    value="{{ old('email') }}"
+                    placeholder="contoh@email.com"
+                    required
+                >
+
+                @error('email')
+                    <small style="color: red;">{{ $message }}</small>
+                @enderror
+
+                <small style="color: #64748b;">
+                    Email ini akan digunakan penghuni untuk login ke website.
+                </small>
+            </div>
+
+            <div class="form-group">
                 <label>Kamar</label>
 
                 <input

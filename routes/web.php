@@ -6,7 +6,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\TenantController;
 use Illuminate\Support\Facades\Route;
-
+use App\Http\Controllers\TenantDashboardController;
 
 /*
 |--------------------------------------------------------------------------
@@ -80,4 +80,12 @@ Route::prefix('admin')
             ->name('tenants.store');
     });
 
+
+    Route::prefix('tenant')
+    ->name('tenant.')
+    ->middleware(['auth', 'tenant'])
+    ->group(function () {
+        Route::get('/dashboard', [TenantDashboardController::class, 'index'])
+            ->name('dashboard');
+    });
 require __DIR__.'/auth.php';
