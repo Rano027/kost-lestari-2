@@ -18,3 +18,10 @@ yarn-error.log
 /.idea
 /.vscode
 opencode.exe
+
+# Arsip lokal
+/kostlestari.zip
+
+# Upload foto profil (runtime)
+/public/images/profiles/*
+!/public/images/profiles/.gitkeep

@@ -63,6 +63,16 @@ Route::prefix('admin')
         Route::resource('rooms', RoomController::class);
         Route::patch('rooms/{room}/toggle', [RoomController::class, 'toggle'])
             ->name('rooms.toggle');
+        // Profil admin
+        Route::get('/profile', [ProfileController::class, 'adminEdit'])
+            ->name('profile.edit');
+
+        Route::put('/profile', [ProfileController::class, 'adminUpdate'])
+            ->name('profile.update');
+
+        Route::put('/profile/password', [ProfileController::class, 'adminUpdatePassword'])
+            ->name('profile.password');
+
         // Booking
         Route::get('/bookings', [BookingController::class, 'adminIndex'])
             ->name('bookings.index');

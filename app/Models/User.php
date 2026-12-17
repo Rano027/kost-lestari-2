@@ -20,6 +20,7 @@ class User extends Authenticatable
     protected $fillable = [
         'name',
         'email',
+        'profile_photo',
         'password',
     ];
 
@@ -42,4 +43,16 @@ class User extends Authenticatable
         'email_verified_at' => 'datetime',
         'password' => 'hashed',
     ];
+
+    /**
+     * URL foto profil user (fallback ke ikon default).
+     */
+    public function profilePhotoUrl(): string
+    {
+        if ($this->profile_photo && file_exists(public_path('images/profiles/' . $this->profile_photo))) {
+            return asset('images/profiles/' . $this->profile_photo);
+        }
+
+        return asset('images/iconprofile.png');
+    }
 }

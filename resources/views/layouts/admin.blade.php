@@ -250,6 +250,41 @@
             justify-content: center;
             flex-shrink: 0;
             font-size: 14px;
+            overflow: hidden;
+        }
+
+        .avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .avatar-link {
+            cursor: pointer;
+            transition: .18s;
+        }
+
+        .avatar-link:hover {
+            box-shadow: 0 0 0 3px #bbf7d0;
+            transform: translateY(-1px);
+        }
+
+        .sidebar-user {
+            transition: background .18s;
+        }
+
+        a.sidebar-user {
+            border-radius: 10px;
+            padding: 6px 6px 12px;
+        }
+
+        a.sidebar-user:hover {
+            background: #1e293b;
+        }
+
+        .sidebar-user img.sidebar-avatar {
+            object-fit: cover;
         }
 
         .avatar-sm {
@@ -490,18 +525,24 @@
                     <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg>
                     Lihat Website
                 </a>
+
+                <a href="{{ route('admin.profile.edit') }}" class="sidebar-link {{ request()->routeIs('admin.profile.*') ? 'active' : '' }}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>
+                    Profil Admin
+                </a>
             </nav>
 
             <div class="sidebar-footer">
-                <div class="sidebar-user">
-                    <img src="{{ asset('images/iconprofile.png') }}" alt="Foto profil {{ Auth::user()->name }}" class="sidebar-avatar">
+                <a href="{{ route('admin.profile.edit') }}" class="sidebar-user" title="Edit Profil Admin">
+                    <img src="{{ Auth::user()->profilePhotoUrl() }}" alt="Foto profil {{ Auth::user()->name }}" class="sidebar-avatar">
                     <div>
                         <strong>{{ Auth::user()->name }}</strong>
                         <span>{{ Auth::user()->email }}</span>
                     </div>
-                </div>
+                </a>
 
-                <form method="POST" action="{{ route('logout') }}">
+                <form method="POST" action="{{ route('logout') }}"
+                      onsubmit="return confirm('Apakah Anda yakin ingin log out?');">
                     @csrf
                     <button type="submit" class="logout-btn">Log Out</button>
                 </form>
@@ -518,7 +559,13 @@
 
                 <div class="topbar-right">
                     <span>{{ now()->translatedFormat('l, d F Y') }}</span>
-                    <span class="avatar">{{ $userInitial }}</span>
+                    <a href="{{ route('admin.profile.edit') }}" class="avatar avatar-link" title="Edit Profil Admin">
+                        @if (Auth::user()->profile_photo)
+                            <img src="{{ Auth::user()->profilePhotoUrl() }}" alt="Foto profil {{ Auth::user()->name }}">
+                        @else
+                            {{ $userInitial }}
+                        @endif
+                    </a>
                 </div>
             </header>
 

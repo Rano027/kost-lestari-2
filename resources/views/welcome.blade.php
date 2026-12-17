@@ -20,7 +20,7 @@
         body {
             font-family: Arial, Helvetica, sans-serif;
             color: #1e293b;
-            background: #ffffff;
+            background: #F4F7FB;
             line-height: 1.6;
         }
 
@@ -106,7 +106,7 @@
         ========================= */
 
         .hero {
-            background: #f8fafc;
+            background: #F4F7FB;
             padding: 80px 0;
         }
 
@@ -444,7 +444,7 @@
         ========================= */
 
         .about {
-            background: #f8fafc;
+            background: #F4F7FB;
         }
 
         .about-content {
@@ -506,7 +506,7 @@
 
         .location-info {
             padding: 30px;
-            background: #f8fafc;
+            background: #F4F7FB;
             border-radius: 16px;
         }
 
