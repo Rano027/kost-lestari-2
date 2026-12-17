@@ -1,207 +1,286 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+@extends('layouts.admin')
 
-    <title>Tambah Penyewa - Lestari Kost</title>
+@section('title', 'Tambah Penyewa')
+@section('page_title', 'Tambah Penyewa')
+@section('page_subtitle', 'Data penyewa dibuat berdasarkan booking yang telah disetujui.')
 
+@section('styles')
     <style>
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background: #f8fafc;
-            color: #1e293b;
+        .form-card {
+            max-width: 820px;
         }
 
-        .container {
-            max-width: 800px;
-            margin: 0 auto;
-            padding: 40px;
+        .form-body {
+            padding: 4px 20px 22px;
         }
 
-        h1 {
-            margin-bottom: 8px;
-            color: #102a43;
-        }
-
-        .subtitle {
-            color: #64748b;
-            margin-bottom: 30px;
-        }
-
-        .card {
-            background: white;
-            border: 1px solid #dbe4ee;
-            border-radius: 16px;
-            padding: 30px;
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
         }
 
         .form-group {
-            margin-bottom: 20px;
+            margin-bottom: 16px;
         }
 
-        label {
+        .form-group.full {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label {
             display: block;
-            margin-bottom: 8px;
-            font-weight: 600;
+            margin-bottom: 7px;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #334155;
         }
 
-        input,
-        select,
-        textarea {
+        .form-control {
             width: 100%;
             box-sizing: border-box;
-            padding: 11px 12px;
+            padding: 10px 12px;
             border: 1px solid #cbd5e1;
-            border-radius: 8px;
-            font-size: 14px;
+            border-radius: 9px;
+            font-size: 13px;
+            font-family: inherit;
+            color: #1e293b;
+            background: #ffffff;
         }
 
-        textarea {
+        .form-control:focus {
+            outline: none;
+            border-color: #16a34a;
+            box-shadow: 0 0 0 3px rgba(22, 163, 74, .12);
+        }
+
+        .form-control:disabled {
+            background: #f8fafc;
+            color: #64748b;
+        }
+
+        textarea.form-control {
             min-height: 100px;
             resize: vertical;
         }
 
-        .button {
-            background: #1e3a5f;
-            color: white;
-            border: none;
-            padding: 11px 18px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-weight: 600;
+        .form-errors {
+            background: #fee2e2;
+            border: 1px solid #fecaca;
+            color: #991b1b;
+            border-radius: 10px;
+            padding: 12px 16px;
+            margin-bottom: 18px;
+            font-size: 13px;
         }
 
-        .back {
-            display: inline-block;
-            margin-top: 20px;
-            color: #1e3a5f;
-            text-decoration: none;
+        .form-errors ul {
+            margin: 0;
+            padding-left: 18px;
+        }
+
+        .form-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #16a34a;
+            color: #ffffff;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 9px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 700;
+            font-family: inherit;
+            transition: .18s;
+        }
+
+        .btn-primary:hover {
+            background: #15803d;
+        }
+
+        .btn-back {
+            display: inline-flex;
+            align-items: center;
+            padding: 10px 14px;
+            border-radius: 9px;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #475569;
+            background: #f1f5f9;
+        }
+
+        .btn-back:hover {
+            background: #e2e8f0;
+        }
+
+        @media (max-width: 650px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
         }
     </style>
-</head>
+@endsection
 
-<body>
-
-<div class="container">
-
-    <h1>Tambah Penyewa</h1>
-
-    <div class="subtitle">
-        Data penyewa dibuat berdasarkan booking yang telah disetujui.
-    </div>
-
-    <div class="card">
-
-        <form action="{{ route('admin.tenants.store') }}" method="POST">
-            @csrf
-
-            <div class="form-group">
-                <label>Nama</label>
-
-                <input
-                    type="text"
-                    value="{{ $booking->name }}"
-                    disabled
-                >
-
-                <input
-                    type="hidden"
-                    name="name"
-                    value="{{ $booking->name }}"
-                >
-                <input
-                    type="hidden"
-                    name="booking_id"
-                    value="{{ $booking->id }}"
-                >
+@section('content')
+    <div class="card form-card">
+        <div class="card-head">
+            <div>
+                <h3>Form Penyewa Baru</h3>
+                <p>Booking {{ $booking->booking_code ?? '-' }} &middot; {{ $booking->name }}</p>
             </div>
+        </div>
 
-            <div class="form-group">
-                <label>WhatsApp</label>
+        <div class="form-body">
+            @if ($errors->any())
+                <div class="form-errors">
+                    <ul>
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
 
-                <input
-                    type="text"
-                    value="{{ $booking->phone }}"
-                    disabled
-                >
+            <form action="{{ route('admin.tenants.store') }}" method="POST">
+                @csrf
 
-                <input
-                    type="hidden"
-                    name="phone"
-                    value="{{ $booking->phone }}"
-                >
-            </div>
+                <input type="hidden" name="name" value="{{ $booking->name }}">
+                <input type="hidden" name="booking_id" value="{{ $booking->id }}">
+                <input type="hidden" name="phone" value="{{ $booking->phone }}">
 
-            <div class="form-group">
-                <label>Kamar</label>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Nama</label>
+                        <input type="text" class="form-control" value="{{ $booking->name }}" disabled>
+                    </div>
 
-                <select name="room_id" required>
-                    @foreach ($rooms as $room)
-                        <option
-                            value="{{ $room->id }}"
-                            {{ $room->id == $booking->room_id ? 'selected' : '' }}
+                    <div class="form-group">
+                        <label>WhatsApp</label>
+                        <input type="text" class="form-control" value="{{ $booking->phone }}" disabled>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Kamar</label>
+                        <select name="room_id" class="form-control" required>
+                            @foreach ($rooms as $room)
+                                <option
+                                    value="{{ $room->id }}"
+                                    {{ old('room_id', $booking->room_id) == $room->id ? 'selected' : '' }}
+                                >
+                                    {{ $room->room_number }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select name="status" class="form-control">
+                            <option value="active" {{ old('status') === 'active' ? 'selected' : '' }}>Aktif</option>
+                            <option value="inactive" {{ old('status') === 'inactive' ? 'selected' : '' }}>Nonaktif</option>
+                        </select>
+                    </div>
+
+                    @php
+                        $defaultMoveInDate = old('move_in_date', \Carbon\Carbon::parse($booking->move_in_date)->format('Y-m-d'));
+                        $defaultMoveOutDate = \Carbon\Carbon::parse($defaultMoveInDate)
+                            ->addMonthsNoOverflow((int) $booking->duration)
+                            ->format('Y-m-d');
+                    @endphp
+
+                    <div class="form-group">
+                        <label>Tanggal Masuk</label>
+                        <input
+                            type="date"
+                            id="move_in_date"
+                            name="move_in_date"
+                            class="form-control"
+                            value="{{ $defaultMoveInDate }}"
+                            required
                         >
-                            {{ $room->room_number }}
-                        </option>
-                    @endforeach
-                </select>
-            </div>
+                    </div>
 
-            <div class="form-group">
-                <label>Tanggal Masuk</label>
+                    <div class="form-group">
+                        <label>Tanggal Keluar <span style="color: #94a3b8; font-weight: 500;">(otomatis sesuai durasi {{ $booking->duration }} bulan)</span></label>
+                        <input
+                            type="date"
+                            id="move_out_date"
+                            name="move_out_date"
+                            class="form-control"
+                            value="{{ old('move_out_date', $defaultMoveOutDate) }}"
+                        >
+                    </div>
 
-                <input
-                    type="date"
-                    name="move_in_date"
-                    value="{{ \Carbon\Carbon::parse($booking->move_in_date)->format('Y-m-d') }}"                    required
-                >
-            </div>
+                    <div class="form-group full">
+                        <label>Catatan</label>
+                        <textarea
+                            name="notes"
+                            class="form-control"
+                            placeholder="Catatan tambahan jika diperlukan"
+                        >{{ old('notes') }}</textarea>
+                    </div>
+                </div>
 
-            <div class="form-group">
-                <label>Tanggal Keluar</label>
-
-                <input
-                    type="date"
-                    name="move_out_date"
-                >
-            </div>
-
-            <div class="form-group">
-                <label>Status</label>
-
-                <select name="status">
-                    <option value="active">Active</option>
-                    <option value="inactive">Inactive</option>
-                </select>
-            </div>
-
-            <div class="form-group">
-                <label>Catatan</label>
-
-                <textarea
-                    name="notes"
-                    placeholder="Catatan tambahan jika diperlukan"
-                ></textarea>
-            </div>
-
-            <button type="submit" class="button">
-                Simpan Penyewa
-            </button>
-
-        </form>
-
-        <a
-            href="{{ route('admin.bookings.index') }}"
-            class="back"
-        >
-            ← Kembali ke Data Booking
-        </a>
-
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary">Simpan Penyewa</button>
+                    <a href="{{ route('admin.bookings.index') }}" class="btn-back">&larr; Kembali ke Data Booking</a>
+                </div>
+            </form>
+        </div>
     </div>
+@endsection
 
-</div>
+@section('scripts')
+    <script>
+        (function () {
+            const durationMonths = {{ (int) $booking->duration }};
+            const moveInInput = document.getElementById('move_in_date');
+            const moveOutInput = document.getElementById('move_out_date');
 
-</body>
-</html>
+            function addMonthsClamped(dateValue, months) {
+                if (!dateValue) {
+                    return '';
+                }
+
+                const parts = dateValue.split('-').map(Number);
+
+                if (parts.length !== 3 || parts.some(isNaN)) {
+                    return '';
+                }
+
+                const [year, month, day] = parts;
+                const targetMonthIndex = (month - 1) + months;
+                const targetYear = year + Math.floor(targetMonthIndex / 12);
+                const targetMonth = ((targetMonthIndex % 12) + 12) % 12;
+                const daysInTargetMonth = new Date(Date.UTC(targetYear, targetMonth + 1, 0)).getUTCDate();
+                const targetDay = Math.min(day, daysInTargetMonth);
+
+                const pad = function (value) {
+                    return String(value).padStart(2, '0');
+                };
+
+                return targetYear + '-' + pad(targetMonth + 1) + '-' + pad(targetDay);
+            }
+
+            function syncMoveOutDate() {
+                if (!moveInInput.value) {
+                    return;
+                }
+
+                moveOutInput.value = addMonthsClamped(moveInInput.value, durationMonths);
+            }
+
+            moveInInput.addEventListener('change', syncMoveOutDate);
+            moveInInput.addEventListener('input', syncMoveOutDate);
+        })();
+    </script>
+@endsection

@@ -626,14 +626,14 @@
                                     value="gopay"
                                     {{ old('payment_method') === 'gopay' ? 'selected' : '' }}
                                 >
-                                    GoPay
+                                    GoPay - 082321044595
                                 </option>
 
                                 <option
                                     value="dana"
                                     {{ old('payment_method') === 'dana' ? 'selected' : '' }}
                                 >
-                                    DANA
+                                    DANA - 082321044595
                                 </option>
 
                                 <option
@@ -967,11 +967,11 @@
 
             function getPaymentMethodText() {
                 if (methodSelect.value === 'gopay') {
-                    return 'GoPay';
+                    return 'GoPay - 082321044595';
                 }
 
                 if (methodSelect.value === 'dana') {
-                    return 'DANA';
+                    return 'DANA - 082321044595';
                 }
 
                 if (methodSelect.value === 'tunai') {

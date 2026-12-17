@@ -106,7 +106,7 @@
 
         .dashboard-grid {
             display: grid;
-            grid-template-columns: minmax(0, 1.75fr) minmax(280px, 1fr);
+            grid-template-columns: minmax(0, 1fr);
             gap: 18px;
             margin-bottom: 18px;
         }
@@ -146,116 +146,20 @@
         .legend-line.income { background: #16a34a; }
         .legend-line.expense { background: #ef4444; }
 
-        .side-card {
-            display: flex;
-            flex-direction: column;
-        }
-
-        .occupancy-body {
-            padding: 4px 20px 20px;
-        }
-
-        .donut-wrap {
-            display: flex;
-            align-items: center;
-            gap: 20px;
-            margin: 6px 0 18px;
-        }
-
-        .donut {
-            width: 118px;
-            height: 118px;
-            border-radius: 50%;
-            flex-shrink: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            position: relative;
-        }
-
-        .donut::after {
-            content: "";
-            position: absolute;
-            inset: 20px;
-            background: #ffffff;
-            border-radius: 50%;
-        }
-
-        .donut-center {
-            position: relative;
-            z-index: 1;
-            text-align: center;
-            line-height: 1.1;
-        }
-
-        .donut-center strong {
-            display: block;
-            font-size: 20px;
-            color: #0f172a;
-        }
-
-        .donut-center span {
-            font-size: 10px;
-            color: #64748b;
-        }
-
-        .donut-legend {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            font-size: 12px;
-            color: #475569;
-        }
-
-        .donut-legend span {
-            display: flex;
-            align-items: center;
-            gap: 7px;
-        }
-
-        .donut-legend i {
-            width: 9px;
-            height: 9px;
-            border-radius: 50%;
-            display: inline-block;
-        }
-
-        .goal-item {
-            margin-top: 13px;
-        }
-
-        .goal-top {
-            display: flex;
-            justify-content: space-between;
-            font-size: 11.5px;
-            color: #64748b;
-            margin-bottom: 6px;
-        }
-
-        .goal-top strong {
-            color: #1e293b;
-        }
-
-        .goal-track {
-            height: 7px;
-            background: #e2e8f0;
-            border-radius: 999px;
-            overflow: hidden;
-        }
-
-        .goal-fill {
-            height: 100%;
-            border-radius: 999px;
-            background: #16a34a;
-        }
-
-        .goal-fill.blue { background: #3b82f6; }
-        .goal-fill.amber { background: #f59e0b; }
-
         .bottom-grid {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 18px;
+            align-items: stretch;
+        }
+
+        .bottom-grid .card {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .bottom-grid .table-wrap {
+            flex: 1;
         }
 
         .table-link {
@@ -286,13 +190,21 @@
             white-space: nowrap;
         }
 
-        @media (max-width: 1150px) {
-            .stats-grid,
+        .card-head {
+            flex-wrap: wrap;
+        }
+
+        @media (max-width: 1250px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 1000px) {
             .mini-grid {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
             }
 
-            .dashboard-grid,
             .bottom-grid {
                 grid-template-columns: 1fr;
             }
@@ -309,15 +221,9 @@
 
 @section('content')
     @php
-        $occupiedPct = $totalRooms > 0 ? round(($occupiedRooms / $totalRooms) * 100) : 0;
-        $availablePct = $totalRooms > 0 ? round(($availableRooms / $totalRooms) * 100) : 0;
-        $maintenancePct = max(0, 100 - $occupiedPct - $availablePct);
-
-        $donutStyle = 'conic-gradient(#16a34a 0% ' . $occupiedPct . '%, #3b82f6 ' . $occupiedPct . '% ' . ($occupiedPct + $availablePct) . '%, #f59e0b ' . ($occupiedPct + $availablePct) . '% 100%)';
-
         // Hitung titik grafik keuangan 6 bulan terakhir
-        $chartWidth = 620;
-        $chartHeight = 220;
+        $chartWidth = 1100;
+        $chartHeight = 260;
         $padX = 24;
         $padTop = 18;
         $padBottom = 34;
@@ -457,7 +363,7 @@
         </div>
     </div>
 
-    {{-- Grafik keuangan & status kamar --}}
+    {{-- Grafik keuangan --}}
     <div class="dashboard-grid">
 
         <div class="card">
@@ -513,61 +419,6 @@
             </div>
         </div>
 
-        <div class="card side-card">
-            <div class="card-head">
-                <div>
-                    <h3>Status Kamar</h3>
-                    <p>Kondisi kamar saat ini</p>
-                </div>
-            </div>
-
-            <div class="occupancy-body">
-                <div class="donut-wrap">
-                    <div class="donut" style="background: {{ $donutStyle }};">
-                        <div class="donut-center">
-                            <strong>{{ $totalRooms }}</strong>
-                            <span>Kamar</span>
-                        </div>
-                    </div>
-
-                    <div class="donut-legend">
-                        <span><i style="background:#16a34a;"></i> Terisi ({{ $occupiedRooms }})</span>
-                        <span><i style="background:#3b82f6;"></i> Tersedia ({{ $availableRooms }})</span>
-                        <span><i style="background:#f59e0b;"></i> Maintenance ({{ $maintenanceRooms }})</span>
-                    </div>
-                </div>
-
-                <div class="goal-item">
-                    <div class="goal-top">
-                        <span>Kamar Terisi</span>
-                        <strong>{{ $occupiedPct }}%</strong>
-                    </div>
-                    <div class="goal-track">
-                        <div class="goal-fill" style="width: {{ $occupiedPct }}%;"></div>
-                    </div>
-                </div>
-
-                <div class="goal-item">
-                    <div class="goal-top">
-                        <span>Kamar Tersedia</span>
-                        <strong>{{ $availablePct }}%</strong>
-                    </div>
-                    <div class="goal-track">
-                        <div class="goal-fill blue" style="width: {{ $availablePct }}%;"></div>
-                    </div>
-                </div>
-
-                <div class="goal-item">
-                    <div class="goal-top">
-                        <span>Booking Terselesaikan</span>
-                        <strong>{{ $approvedBookings }} booking</strong>
-                    </div>
-                    <div class="goal-track">
-                        <div class="goal-fill amber" style="width: {{ $approvedBookings > 0 ? 100 : 0 }}%;"></div>
-                    </div>
-                </div>
-            </div>
-        </div>
     </div>
 
     {{-- Tabel booking & keluhan terbaru --}}

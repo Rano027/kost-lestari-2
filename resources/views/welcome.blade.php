@@ -1058,8 +1058,9 @@
                 </p>
 
                 <a
-                    href="https://wa.me/"
+                    href="https://wa.me/6282321044595"
                     target="_blank"
+                    rel="noopener noreferrer"
                     class="btn-white"
                 >
                     Hubungi via WhatsApp

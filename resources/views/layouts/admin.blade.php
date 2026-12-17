@@ -260,6 +260,16 @@
             font-size: 13px;
         }
 
+        .sidebar-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            object-fit: cover;
+            flex-shrink: 0;
+            background: #1e293b;
+            border: 1px solid #334155;
+        }
+
         .admin-content {
             max-width: 1500px;
             margin: 0 auto;
@@ -484,7 +494,7 @@
 
             <div class="sidebar-footer">
                 <div class="sidebar-user">
-                    <span class="avatar avatar-sm">{{ $userInitial }}</span>
+                    <img src="{{ asset('images/iconprofile.png') }}" alt="Foto profil {{ Auth::user()->name }}" class="sidebar-avatar">
                     <div>
                         <strong>{{ Auth::user()->name }}</strong>
                         <span>{{ Auth::user()->email }}</span>

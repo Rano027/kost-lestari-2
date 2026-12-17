@@ -56,6 +56,12 @@ class TenantController extends Controller
 
     $booking = Booking::findOrFail($validated['booking_id']);
 
+    if (empty($validated['move_out_date'])) {
+        $validated['move_out_date'] = \Carbon\Carbon::parse($validated['move_in_date'])
+            ->addMonthsNoOverflow((int) $booking->duration)
+            ->format('Y-m-d');
+    }
+
     if ($booking->status !== 'approved') {
         return back()
             ->with('error', 'Hanya booking yang sudah disetujui yang dapat dijadikan penyewa.');
