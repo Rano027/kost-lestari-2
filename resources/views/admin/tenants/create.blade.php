@@ -169,6 +169,22 @@
                     </div>
 
                     <div class="form-group">
+                        <label for="email">Email Penghuni</label>
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            class="form-control"
+                            value="{{ old('email') }}"
+                            placeholder="contoh@email.com"
+                            required
+                        >
+                        <small style="color: #64748b; font-size: 11.5px;">
+                            Email ini akan digunakan penghuni untuk login ke website.
+                        </small>
+                    </div>
+
+                    <div class="form-group">
                         <label>Kamar</label>
                         <select name="room_id" class="form-control" required>
                             @foreach ($rooms as $room)
