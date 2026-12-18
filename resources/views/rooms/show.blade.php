@@ -245,7 +245,7 @@
                 <div class="room-image">
                     <div class="room-slider">
                         <img
-                            src="{{ asset('images/' . ($useRoomSlider ? 'fotokamar.jpeg' : 'fotokamarac.jpeg')) }}"
+                            src="{{ asset('images/' . ($useRoomSlider ? 'fotokamar2.jpeg' : 'fotokamarac.jpeg')) }}"
                             alt="Kamar {{ $room->room_number }}"
                             class="room-slide active"
                         >

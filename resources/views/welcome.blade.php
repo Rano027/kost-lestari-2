@@ -20,7 +20,7 @@
         body {
             font-family: Arial, Helvetica, sans-serif;
             color: #1e293b;
-            background: #ffffff;
+            background: #F4F7FB;
             line-height: 1.6;
         }
 
@@ -82,10 +82,23 @@
         }
 
         .nav-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
             background: #1e3a5f !important;
             color: white !important;
-            padding: 11px 20px;
+            padding: 9px 20px 9px 12px;
             border-radius: 8px;
+        }
+
+        .nav-button-icon {
+            width: 30px;
+            height: 30px;
+            object-fit: contain;
+            background: #ffffff;
+            border-radius: 50%;
+            padding: 4px;
+            flex-shrink: 0;
         }
 
         /* =========================
@@ -93,7 +106,7 @@
         ========================= */
 
         .hero {
-            background: #f8fafc;
+            background: #F4F7FB;
             padding: 80px 0;
         }
 
@@ -431,7 +444,7 @@
         ========================= */
 
         .about {
-            background: #f8fafc;
+            background: #F4F7FB;
         }
 
         .about-content {
@@ -493,7 +506,7 @@
 
         .location-info {
             padding: 30px;
-            background: #f8fafc;
+            background: #F4F7FB;
             border-radius: 16px;
         }
 
@@ -595,46 +608,6 @@
             font-size: 14px;
         }
 
-        .footer-complaint {
-            margin-top: 30px;
-        }
-
-        .footer-complaint-link {
-            display: inline-flex;
-            align-items: center;
-            gap: 14px;
-            background: #e8f0f8;
-            border: 1px solid #cbd5e1;
-            padding: 14px 20px;
-            border-radius: 14px;
-            color: #1e3a5f;
-            transition: 0.2s;
-        }
-
-        .footer-complaint-link:hover {
-            background: #ffffff;
-            border-color: #4f7cac;
-            transform: translateY(-2px);
-        }
-
-        .footer-complaint-icon {
-            width: 52px;
-            height: 52px;
-            object-fit: contain;
-            flex-shrink: 0;
-        }
-
-        .footer-complaint-text strong {
-            display: block;
-            font-size: 16px;
-            margin-bottom: 2px;
-        }
-
-        .footer-complaint-text small {
-            color: #475569;
-            font-size: 12px;
-        }
-
         .copyright {
             margin-top: 35px;
             padding-top: 20px;
@@ -718,8 +691,17 @@
                 <a href="#about">Tentang</a>
                 <a href="#location">Lokasi</a>
 
-                <a href="#rooms" class="nav-button">
-                    Cari Kamar
+                <a href="{{ route('complaints.create') }}" class="nav-button">
+                    <img
+                        src="{{ asset('images/customerservice.png') }}"
+                        alt=""
+                        class="nav-button-icon"
+                    >
+                    <span>Pengaduan</span>
+                </a>
+
+                <a href="{{ route('booking.check') }}" class="nav-button">
+                    <span>Cek Kode Booking</span>
                 </a>
             </div>
         </div>
@@ -844,7 +826,7 @@
                         {{-- THUMBNAIL KAMAR (kamar 14, 15 & 16 memakai foto AC) --}}
                         @php
                             $roomNumber = (int) preg_replace('/\D/', '', (string) ($room->room_number ?? $room->name ?? ''));
-                            $roomPhoto  = in_array($roomNumber, [14, 15, 16]) ? 'fotokamarac.jpeg' : 'fotokamar.jpeg';
+                            $roomPhoto  = in_array($roomNumber, [14, 15, 16]) ? 'fotokamarac.jpeg' : 'fotokamar2.jpeg';
                         @endphp
 
                         <div class="room-image">
@@ -1076,8 +1058,9 @@
                 </p>
 
                 <a
-                    href="https://wa.me/"
+                    href="https://wa.me/6282321044595"
                     target="_blank"
+                    rel="noopener noreferrer"
                     class="btn-white"
                 >
                     Hubungi via WhatsApp
@@ -1114,20 +1097,6 @@
                     <a href="#location">Lokasi</a>
                 </div>
 
-            </div>
-
-            <div class="footer-complaint">
-                <a href="{{ route('complaints.create') }}" class="footer-complaint-link">
-                    <img
-                        src="{{ asset('images/customerservice.png') }}"
-                        alt="Ikon Pengaduan"
-                        class="footer-complaint-icon"
-                    >
-                    <span class="footer-complaint-text">
-                        <strong>Pengaduan</strong>
-                        <small>Sampaikan keluhan Anda kepada pengelola</small>
-                    </span>
-                </a>
             </div>
 
             <div class="copyright">

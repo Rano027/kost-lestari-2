@@ -3,12 +3,13 @@
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\ComplaintController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\FinanceController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RoomController;
 use App\Http\Controllers\TenantController;
+use App\Http\Controllers\TenantDashboardController;
 use Illuminate\Support\Facades\Route;
-
 
 /*
 |--------------------------------------------------------------------------
@@ -63,6 +64,16 @@ Route::prefix('admin')
         Route::resource('rooms', RoomController::class);
         Route::patch('rooms/{room}/toggle', [RoomController::class, 'toggle'])
             ->name('rooms.toggle');
+        // Profil admin
+        Route::get('/profile', [ProfileController::class, 'adminEdit'])
+            ->name('profile.edit');
+
+        Route::put('/profile', [ProfileController::class, 'adminUpdate'])
+            ->name('profile.update');
+
+        Route::put('/profile/password', [ProfileController::class, 'adminUpdatePassword'])
+            ->name('profile.password');
+
         // Booking
         Route::get('/bookings', [BookingController::class, 'adminIndex'])
             ->name('bookings.index');
@@ -83,13 +94,34 @@ Route::prefix('admin')
         Route::post('/tenants', [TenantController::class, 'store'])
             ->name('tenants.store');
 
+        // Pemasukan & Pengeluaran
+        Route::get('/finance', [FinanceController::class, 'index'])
+            ->name('finance.index');
+
+        Route::post('/finance/expenses', [FinanceController::class, 'storeExpense'])
+            ->name('finance.expenses.store');
+
+        Route::delete('/finance/expenses/{expense}', [FinanceController::class, 'destroyExpense'])
+            ->name('finance.expenses.destroy');
+
         // Pengaduan
         Route::get('/complaints', [ComplaintController::class, 'adminIndex'])
             ->name('complaints.index');
 
+        Route::get('/complaints/realtime', [ComplaintController::class, 'realtimeData'])
+            ->name('complaints.realtime');
+
         Route::patch('/complaints/{complaint}/status', [ComplaintController::class, 'updateStatus'])
             ->name('complaints.updateStatus');
     });
+
+    Route::prefix('tenant')
+        ->name('tenant.')
+        ->middleware(['auth', 'tenant'])
+        ->group(function () {
+            Route::get('/dashboard', [TenantDashboardController::class, 'index'])
+                ->name('dashboard');
+        });
 
 // Login, register, logout, dll (bawaan Laravel Breeze)
 require __DIR__.'/auth.php';

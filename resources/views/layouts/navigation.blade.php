@@ -66,6 +66,10 @@
                             @endif
                         </x-nav-link>
 
+                        <x-nav-link :href="route('admin.finance.index')" :active="request()->routeIs('admin.finance.*')">
+                            Keuangan
+                        </x-nav-link>
+
                         <x-nav-link :href="route('home')" target="_blank">
                             Lihat Website
                         </x-nav-link>
@@ -137,6 +141,14 @@
 
                 <x-responsive-nav-link :href="route('admin.tenants.index')" :active="request()->routeIs('admin.tenants.*')">
                     Penghuni
+                </x-responsive-nav-link>
+
+                <x-responsive-nav-link :href="route('admin.complaints.index')" :active="request()->routeIs('admin.complaints.*')">
+                    Pengaduan
+                </x-responsive-nav-link>
+
+                <x-responsive-nav-link :href="route('admin.finance.index')" :active="request()->routeIs('admin.finance.*')">
+                    Keuangan
                 </x-responsive-nav-link>
 
                 <x-responsive-nav-link :href="route('home')" target="_blank">

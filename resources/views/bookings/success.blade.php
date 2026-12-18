@@ -85,6 +85,31 @@
             color: #1e3a5f;
         }
 
+        .payment-info {
+            margin: -10px 0 25px;
+            padding: 18px 22px;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            text-align: left;
+        }
+
+        .payment-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 8px 0;
+            font-size: 14px;
+        }
+
+        .payment-row span:first-child {
+            color: #64748b;
+        }
+
+        .payment-row span:last-child {
+            font-weight: 700;
+            color: #1e293b;
+        }
+
         .home-button {
             display: inline-block;
             background: #1e3a5f;
@@ -128,6 +153,33 @@
                         {{ $bookingCode }}
                     </div>
 
+                </div>
+
+
+                <div class="payment-info">
+                    <div class="payment-row">
+                        <span>Durasi Waktu Sewa</span>
+                        <span>{{ $booking->duration }} Bulan</span>
+                    </div>
+
+                    <div class="payment-row">
+                        <span>Nominal Pembayaran</span>
+                        <span>
+                            Rp {{ number_format((float) $booking->payment_amount, 0, ',', '.') }}
+                        </span>
+                    </div>
+
+                    <div class="payment-row">
+                        <span>Metode Pembayaran</span>
+                        <span>{{ $booking->payment_method_label }}</span>
+                    </div>
+
+                    @if ($booking->payment_account_number)
+                        <div class="payment-row">
+                            <span>No. Rekening</span>
+                            <span>{{ $booking->payment_account_number }}</span>
+                        </div>
+                    @endif
                 </div>
 
 
