@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -13,30 +12,56 @@ const facilities = [
   {
     icon: "📶",
     title: "WiFi",
-    description: "Koneksi internet untuk mendukung aktivitas belajar dan bekerja.",
+    description:
+      "Koneksi internet untuk mendukung aktivitas belajar dan bekerja.",
   },
   {
     icon: "🛏️",
     title: "Kamar Nyaman",
-    description: "Tempat tinggal yang nyaman untuk kebutuhan sehari-hari.",
+    description:
+      "Tempat tinggal yang nyaman untuk kebutuhan sehari-hari.",
   },
   {
     icon: "📍",
     title: "Lokasi Strategis",
-    description: "Berada di kawasan Lohbener yang mudah diakses.",
+    description:
+      "Berada di kawasan Lohbener yang mudah diakses.",
   },
   {
     icon: "🔒",
     title: "Lingkungan Aman",
-    description: "Lingkungan kost yang mendukung kenyamanan penghuni.",
+    description:
+      "Lingkungan kost yang mendukung kenyamanan penghuni.",
   },
 ];
+
+type Room = {
+  id: number;
+  room_number: string;
+  name: string;
+  description: string | null;
+  price: number | string | null;
+  status: string;
+  facilities: string | null;
+  image: string | null;
+};
+
+type RoomsResponse = {
+  success: boolean;
+  message: string;
+  data: Room[];
+};
 
 export default function Home() {
   const [currentHero, setCurrentHero] = useState(0);
   const [roomSearch, setRoomSearch] = useState("");
   const [roomStatus, setRoomStatus] = useState("");
 
+  const [rooms, setRooms] = useState<Room[]>([]);
+  const [loadingRooms, setLoadingRooms] = useState(true);
+  const [roomError, setRoomError] = useState("");
+
+  // HERO SLIDER
   useEffect(() => {
     const timer = setInterval(() => {
       setCurrentHero((current) => (current + 1) % heroImages.length);
@@ -44,6 +69,59 @@ export default function Home() {
 
     return () => clearInterval(timer);
   }, []);
+
+  // AMBIL DATA KAMAR DARI API LARAVEL
+  useEffect(() => {
+    const fetchRooms = async () => {
+      try {
+        setLoadingRooms(true);
+        setRoomError("");
+
+        const apiUrl = process.env.NEXT_PUBLIC_API_URL;
+
+        if (!apiUrl) {
+          throw new Error("URL API belum dikonfigurasi.");
+        }
+
+        const response = await fetch(`${apiUrl}/rooms`);
+
+        if (!response.ok) {
+          throw new Error("Gagal mengambil data kamar.");
+        }
+
+        const result: RoomsResponse = await response.json();
+
+        if (!result.success) {
+          throw new Error(result.message || "Gagal mengambil data kamar.");
+        }
+
+        setRooms(result.data || []);
+      } catch (error) {
+        console.error("Error mengambil data kamar:", error);
+        setRoomError(
+          "Data kamar gagal dimuat. Silakan coba kembali."
+        );
+      } finally {
+        setLoadingRooms(false);
+      }
+    };
+
+    fetchRooms();
+  }, []);
+
+  // FILTER PENCARIAN KAMAR
+  const filteredRooms = rooms.filter((room) => {
+    const keyword = roomSearch.toLowerCase();
+
+    const matchesSearch =
+      room.room_number.toLowerCase().includes(keyword) ||
+      room.name.toLowerCase().includes(keyword);
+
+    const matchesStatus =
+      roomStatus === "" || room.status === roomStatus;
+
+    return matchesSearch && matchesStatus;
+  });
 
   return (
     <>
@@ -174,19 +252,100 @@ export default function Home() {
           </div>
 
           <div className="room-grid">
-            <div
-              style={{
-                gridColumn: "1 / -1",
-                textAlign: "center",
-                padding: "50px",
-              }}
-            >
-              <h3>Data kamar sedang disiapkan</h3>
-              <p style={{ color: "#64748b" }}>
-                Kamar akan ditampilkan setelah frontend terhubung
-                dengan API Laravel.
-              </p>
-            </div>
+            {loadingRooms ? (
+              <div
+                style={{
+                  gridColumn: "1 / -1",
+                  textAlign: "center",
+                  padding: "50px",
+                }}
+              >
+                <p>Memuat data kamar...</p>
+              </div>
+            ) : roomError ? (
+              <div
+                style={{
+                  gridColumn: "1 / -1",
+                  textAlign: "center",
+                  padding: "50px",
+                }}
+              >
+                <p>{roomError}</p>
+              </div>
+            ) : filteredRooms.length === 0 ? (
+              <div
+                style={{
+                  gridColumn: "1 / -1",
+                  textAlign: "center",
+                  padding: "50px",
+                }}
+              >
+                <p>Tidak ada kamar yang ditemukan.</p>
+              </div>
+            ) : (
+              filteredRooms.map((room) => (
+                <div
+                  key={room.id}
+                  className="room-card"
+                  style={{
+                    background: "#fff",
+                    borderRadius: "16px",
+                    overflow: "hidden",
+                    border: "1px solid #e2e8f0",
+                  }}
+                >
+                  <img
+                    src={
+                      room.image || "/images/fotokamar.jpeg"
+                    }
+                    alt={room.name}
+                    style={{
+                      width: "100%",
+                      height: "200px",
+                      objectFit: "cover",
+                    }}
+                  />
+
+                  <div style={{ padding: "20px" }}>
+                    <h3>{room.name}</h3>
+
+                    <p
+                      style={{
+                        color: "#64748b",
+                        margin: "8px 0",
+                      }}
+                    >
+                      {room.description ||
+                        "Informasi kamar belum tersedia."}
+                    </p>
+
+                    <p
+                      style={{
+                        fontWeight: "bold",
+                        margin: "10px 0",
+                      }}
+                    >
+                      {room.price !== null && room.price !== ""
+                        ? `Rp ${Number(room.price).toLocaleString("id-ID")}`
+                        : "Harga belum tersedia"}
+                    </p>
+
+                    <span
+                      style={{
+                        display: "inline-block",
+                        padding: "6px 12px",
+                        borderRadius: "20px",
+                        background: "#dcfce7",
+                        color: "#166534",
+                        fontSize: "13px",
+                      }}
+                    >
+                      Tersedia
+                    </span>
+                  </div>
+                </div>
+              ))
+            )}
           </div>
         </div>
       </section>
